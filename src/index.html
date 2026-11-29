@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' blob: data:; worker-src blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob: data: mediastream:; connect-src 'self' data: blob:; font-src 'self' data:">
+<title>Lathe</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div id="app">
+  <header class="topbar">
+    <div class="brand"><svg viewBox="0 0 32 32" width="26" height="26"><circle cx="16" cy="16" r="13" fill="none" stroke="#e8a54b" stroke-width="2.2"/><circle cx="16" cy="16" r="8.5" fill="none" stroke="#e8a54b" stroke-width="1.2" opacity=".6"/><circle cx="16" cy="16" r="4" fill="none" stroke="#e8a54b" stroke-width="1.2" opacity=".4"/><path d="M16 16 L27 9" stroke="#6ee7ff" stroke-width="2" stroke-linecap="round"/></svg><span>LATHE</span></div>
+    <div class="group transport">
+      <button class="icon" data-cmd="home" title="To start (Home)">⏮</button>
+      <button class="icon play" id="btnPlay" title="Play / stop (Space)">▶</button>
+      <button class="icon" data-cmd="play-selection" title="Play selection (Shift Space)">▷|</button>
+      <button class="icon toggle" id="btnLoop" data-cmd="toggle-loop" title="Loop (L)">⟲</button>
+    </div>
+    <div class="group clockbox"><div id="clock" class="clock mono">0:00.000</div><div id="selTime" class="seltime mono"></div></div>
+    <div class="group audio-only">
+      <div class="seg"><button data-tool="select" title="Select">Select</button><button data-tool="pencil" title="Pencil: redraw samples (P)">Pencil</button></div>
+      <div class="seg"><button data-view="wave" title="Waveform (1)">Wave</button><button data-view="spec" title="Spectrum, for spectral editing (2)">Spectrum</button><button data-view="both" title="Both (3)">Both</button></div>
+    </div>
+    <div class="group" id="specBar" style="display:none">
+      <span class="lab">Spectral</span>
+      <button class="small" data-cmd="spec:attenuate:-12" title="Turn the box down by 12 dB">−12 dB</button>
+      <button class="small" data-cmd="spec:attenuate:-6">−6 dB</button>
+      <button class="small" data-cmd="spec:remove" title="Remove everything inside the box">Remove</button>
+      <button class="small" data-cmd="spec:heal" title="Fill the box from the sound just before and after it">Heal</button>
+      <button class="small" data-cmd="spec:attenuate:4" title="Boost the box by 4 dB">+4 dB</button>
+    </div>
+    <div class="spacer"></div>
+    <div class="group">
+      <button class="toggle" id="btnSmart" data-cmd="smart-bypass" title="Smart bypass: hear the unprocessed sound at the processed loudness (B)">Smart bypass</button>
+      <div class="refbox"><button class="toggle" id="btnRef" data-cmd="reference-ab" title="Switch to the reference track, level-matched (R). Drop a file here to load one.">Ref A/B</button><button class="small ghost" data-cmd="reference-load" title="Load a reference track">…</button><span id="refName" class="refname">No reference</span></div>
+    </div>
+    <div class="group"><label class="vol" title="Monitor volume (does not affect renders)">🔈<input type="range" id="vol" min="0" max="1.2" step="0.01" value="1"></label></div>
+  </header>
+  <nav id="tabs" class="tabs"></nav>
+  <main id="main">
+    <section id="editorArea">
+      <div id="welcome" class="welcome">
+        <div class="wl-inner">
+          <h1>Lathe</h1>
+          <p>Audio editing and mastering. Open a file to edit it sample by sample, master it through the Master Section and render it; or start a montage to put an album together.</p>
+          <div class="wl-actions">
+            <button class="accent big" id="welcomeOpen">Open audio files…</button>
+            <button class="big" id="welcomeMontage">New montage</button>
+            <button class="big" id="welcomeRecord">Record…</button>
+            <button class="big" id="welcomeNew">New file…</button>
+            <button class="big" id="welcomeDemo">Try the demo groove</button>
+          </div>
+          <p class="wl-tip">Drop WAV, AIFF, MP3, FLAC, OGG or M4A files anywhere in the window. <a href="#" data-cmd="help-keys">Keyboard shortcuts</a></p>
+        </div>
+      </div>
+      <div id="waveHost" class="host" style="display:none"></div>
+      <div id="monHost" class="host" style="display:none"></div>
+    </section>
+    <aside id="masterPanel" class="master"></aside>
+  </main>
+  <footer id="dock">
+    <div id="toolwin"><div id="toolTabs" class="ttabs"></div><div id="toolBody" class="tbody"></div></div>
+    <div id="meters" class="meters"></div>
+  </footer>
+  <div id="status" class="status"><span id="statusMsg"></span><span class="grow"></span><span id="undoInfo"></span><button class="ghost small" id="snapInfo" data-cmd="toggle-snap" title="Snap selections to zero crossings">Snap</button><span id="rateInfo" class="mono"></span></div>
+</div>
+<div id="busy"><div class="busy-box"><div class="bl">Working…</div><div class="bp"><i></i></div><button class="small cancel">Cancel</button></div></div>
+<div id="modalRoot"></div>
+<script src="vendor/lame.min.js"></script>
+<script src="js/util.js"></script>
+<script src="js/knob.js"></script>
+<script src="js/effects.js"></script>
+<script src="js/masterfx.js"></script>
+<script src="js/worklets.js"></script>
+<script src="js/dsp.js"></script>
+<script src="js/jobs.js"></script>
+<script src="js/audiofile.js"></script>
+<script src="js/doc.js"></script>
+<script src="js/engine.js"></script>
+<script src="js/fxui.js"></script>
+<script src="js/waveview.js"></script>
+<script src="js/meters.js"></script>
+<script src="js/master.js"></script>
+<script src="js/montage.js"></script>
+<script src="js/dialogs.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

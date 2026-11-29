@@ -1,0 +1,104 @@
+{
+  "name": "lathe-audio-editor",
+  "productName": "Lathe",
+  "version": "1.0.0",
+  "description": "Lathe - an audio editor and mastering suite in the spirit of Steinberg WaveLab: sample-accurate editing, spectral editing, master section, loudness metering, album montage and batch processing",
+  "main": "main.js",
+  "author": "Ben Skirth",
+  "license": "MIT",
+  "scripts": {
+    "start": "electron .",
+    "dist:mac": "electron-builder --mac --publish never",
+    "dist:win": "electron-builder --win --publish never",
+    "test": "node test/dsp.test.js"
+  },
+  "build": {
+    "appId": "com.benskirth.lathe",
+    "productName": "Lathe",
+    "directories": {
+      "output": "dist",
+      "buildResources": "build"
+    },
+    "files": [
+      "main.js",
+      "preload.js",
+      "src/**/*",
+      "package.json"
+    ],
+    "fileAssociations": [
+      {
+        "ext": "lathemon",
+        "name": "Lathe Montage",
+        "role": "Editor"
+      },
+      {
+        "ext": [
+          "wav",
+          "aif",
+          "aiff"
+        ],
+        "name": "Audio file",
+        "role": "Editor",
+        "rank": "Alternate"
+      }
+    ],
+    "mac": {
+      "category": "public.app-category.music",
+      "target": [
+        {
+          "target": "dmg",
+          "arch": [
+            "x64",
+            "arm64"
+          ]
+        },
+        {
+          "target": "zip",
+          "arch": [
+            "x64",
+            "arm64"
+          ]
+        }
+      ],
+      "icon": "build/icon.png",
+      "identity": "-",
+      "hardenedRuntime": false,
+      "gatekeeperAssess": false,
+      "extendInfo": {
+        "NSMicrophoneUsageDescription": "Lathe records audio from your microphone or audio interface when you use Record."
+      }
+    },
+    "dmg": {
+      "artifactName": "Lathe-${version}-mac-${arch}.${ext}"
+    },
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        },
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "build/icon.png"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "artifactName": "Lathe-Setup-${version}.${ext}"
+    },
+    "portable": {
+      "artifactName": "Lathe-Portable-${version}.${ext}"
+    }
+  },
+  "devDependencies": {
+    "electron": "^45.3.2",
+    "electron-builder": "^26.0.0"
+  }
+}
